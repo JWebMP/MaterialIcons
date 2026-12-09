@@ -7,4 +7,8 @@ This plugin declares the following third-party libraries as npm dependencies. Th
 downloaded by the application build and are not redistributed in this artifact; each remains
 under its own licence.
 
-  @mdi/font - Apache-2.0 - https://materialdesignicons.com
+  @mdi/font 7.4.47 - Apache-2.0 - https://materialdesignicons.com
+
+The icon class names in MDIIcons are generated from the @mdi/font 7.4.47 stylesheet. The package's
+own LICENSE (Pictogrammers Free License) states Apache-2.0 for the icons and fonts and MIT for the
+non-icon code; some icons are redistributed upstream under their original licences.

@@ -14,7 +14,7 @@ import com.jwebmp.core.services.IPageConfigurator;
         pluginName = "MaterialIcons",
         pluginUniqueName = "material-icons",
         pluginDescription =
-                "Material Design Icons (Community) — 2,000+ icons using the mdi- CSS class prefix with web font rendering.",
+                "Material Design Icons (Community) — 7,400+ icons using the mdi- CSS class prefix with web font rendering.",
         pluginVersion = "7.4.47",
         pluginDependancyUniqueIDs = "",
         pluginCategories = "fonts, icons",
@@ -26,7 +26,7 @@ import com.jwebmp.core.services.IPageConfigurator;
         pluginDownloadUrl = "https://mvnrepository.com/artifact/com.jwebmp.plugins/material-icons",
         pluginIconUrl = "",
         pluginIconImageUrl = "",
-        pluginLastUpdatedDate = "2026/05/09",
+        pluginLastUpdatedDate = "2026/12/09",
         pluginGroupId = "com.jwebmp.plugins",
         pluginArtifactId = "material-icons",
         pluginModuleName = "com.jwebmp.plugins.materialicons",

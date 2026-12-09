@@ -1,6 +1,7 @@
 package com.jwebmp.plugins.materialicons;
 
 import com.jwebmp.core.base.html.Italic;
+import com.jwebmp.core.base.interfaces.ICssClassName;
 import com.jwebmp.core.base.interfaces.IComponentHierarchyBase;
 import com.jwebmp.core.base.interfaces.IIcon;
 
@@ -9,10 +10,10 @@ import com.jwebmp.core.base.interfaces.IIcon;
  */
 public class MDIIcon<J extends MDIIcon<J>> extends Italic<J>
         implements IIcon<com.jwebmp.core.base.interfaces.IComponentHierarchyBase<?, ?>, J> {
-    private MDIIcons icon;
+    private ICssClassName icon;
 
     /**
-     * An icon without a selection. No icon class is rendered until one is assigned with {@link #setIcon(MDIIcons)}.
+     * An icon without a selection. No icon class is rendered until one is assigned with {@link #setIcon(ICssClassName)}.
      */
     public MDIIcon() {
         this(null);
@@ -21,9 +22,10 @@ public class MDIIcon<J extends MDIIcon<J>> extends Italic<J>
     /**
      * Creates an icon.
      *
-     * @param icon the icon to display; when null no icon class is rendered
+     * @param icon the icon to display, a constant of {@link MDIIcons} or one of the {@code MDIIconsExtended} enums;
+     *             when null no icon class is rendered
      */
-    public MDIIcon(MDIIcons icon) {
+    public MDIIcon(ICssClassName icon) {
         this.icon = icon;
     }
 
@@ -40,7 +42,7 @@ public class MDIIcon<J extends MDIIcon<J>> extends Italic<J>
      *
      * @return the icon, or null when none is assigned
      */
-    public MDIIcons getIcon() {
+    public ICssClassName getIcon() {
         return icon;
     }
 
@@ -51,7 +53,7 @@ public class MDIIcon<J extends MDIIcon<J>> extends Italic<J>
      * @return this component, for fluent calls
      */
     @SuppressWarnings("unchecked")
-    public J setIcon(MDIIcons icon) {
+    public J setIcon(ICssClassName icon) {
         this.icon = icon;
         return (J) this;
     }

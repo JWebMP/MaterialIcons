@@ -8,14 +8,14 @@
 ![Angular](https://img.shields.io/badge/Angular-21-DD0031?logo=angular)
 
 <!-- Tech icons row -->
-![MDI](https://img.shields.io/badge/MDI-2.4.85-blueviolet)
+![MDI](https://img.shields.io/badge/MDI-7.4.47-blueviolet)
 ![JWebMP](https://img.shields.io/badge/JWebMP-2.0-0A7)
 
-2,000+ community Material Design icons for JWebMP applications. CSS web font rendering with `mdi-` class prefix and optional CDN support.
+7,400+ community Material Design icons for JWebMP applications. CSS web font rendering with `mdi-` class prefix and optional CDN support.
 
 Built on [Material Design Icons (Community)](https://materialdesignicons.com/) · [Angular 21](https://angular.dev/) · [JWebMP Core](https://jwebmp.com/) · JPMS module `com.jwebmp.plugins.materialicons` · Java 25+
 
-**Version: 2.4.85** — Comprehensive community icon set with type-safe Java enum API.
+**@mdi/font 7.4.47** — Comprehensive community icon set with type-safe Java enum API.
 
 ## Installation
 
@@ -37,8 +37,8 @@ implementation("com.jwebmp.plugins:material-icons:2.0.0-SNAPSHOT")
 
 ## Features
 
-- **2,000+ Community Icons** — Comprehensive material design icon set
-- **Type-Safe Java Enum API** — `MDIIcons` enum with compile-time safety and IDE autocomplete
+- **7,400+ Community Icons** — every icon class of `@mdi/font` 7.4.47, generated from the npm package
+- **Type-Safe Java Enum API** — `MDIIcons` (original catalogue) and `MDIIconsExtended1..3` (newer icons) enums with compile-time safety and IDE autocomplete
 - **CSS Web Font Rendering** — `mdi` and `mdi-` prefixed CSS classes
 - **CRTP Fluent API** — `MDIIcon<J>` component with type-safe method chaining
 - **IIcon Interface** — Implements JWebMP's standard icon interface for interoperability
@@ -65,7 +65,7 @@ import com.jwebmp.plugins.materialicons.MDIIcons;
 var accountIcon = new MDIIcon<>(MDIIcons.account);
 
 // Settings icon
-var settings = new MDIIcon<>(MDIIcons.settings);
+var settings = new MDIIcon<>(MDIIconsExtended1.cog);
 
 // Email icon
 var email = new MDIIcon<>(MDIIcons.email);
@@ -78,10 +78,10 @@ var email = new MDIIcon<>(MDIIcons.email);
 MDIIcons.account, MDIIcons.account_circle, MDIIcons.account_box, MDIIcons.account_key
 
 // Common UI
-MDIIcons.home, MDIIcons.settings, MDIIcons.search, MDIIcons.menu
+MDIIcons.home, MDIIconsExtended1.cog, MDIIcons.magnify, MDIIcons.menu
 
 // Communication
-MDIIcons.email, MDIIcons.phone, MDIIcons.message, MDIIcons.chat
+MDIIcons.email, MDIIcons.phone, MDIIcons.message, MDIIconsExtended1.chat
 
 // File & Storage
 MDIIcons.file, MDIIcons.folder, MDIIcons.cloud, MDIIcons.download, MDIIcons.upload
@@ -99,7 +99,8 @@ MDIIcons.play, MDIIcons.pause, MDIIcons.stop, MDIIcons.skip_next
 ```
 src/main/java/com/jwebmp/plugins/materialicons/
 ├── MDIIcon.java                        # CRTP icon component (italic-based)
-├── MDIIcons.java                       # Enum with 2,000+ icon constants
+├── MDIIcons.java                       # Original catalogue (generated), renamed icons deprecated
+├── MDIIconsExtended1..3.java           # Newer icons (generated)
 ├── MaterialIconsPageConfigurator.java  # Auto-registration via ServiceLoader
 └── implementations/
     └── MaterialIconsExclusionsModule.java
@@ -131,6 +132,11 @@ icon.getIconComponent()  // Returns this component as IComponentHierarchyBase
 MDIIcons.account.toString()  // → "mdi mdi-account"
 MDIIcons.home.toString()     // → "mdi mdi-home"
 ```
+
+A single enum cannot hold the whole set (the JVM limits a class initializer to 64 KB), so icons added
+after the original catalogue live in `MDIIconsExtended1`, `MDIIconsExtended2`, ... `MDIIcon` accepts any
+of them. Icons that upstream renamed stay in `MDIIcons` as `@Deprecated` constants that render the
+replacement's class; their Javadoc names the replacement.
 
 ---
 
@@ -168,6 +174,30 @@ com.jwebmp.plugins.materialicons
 mvn clean test
 ```
 
+`MDIIconsCatalogueTest` checks every enum constant against `src/test/resources/mdi-font-classes.txt`, the
+list of icon classes in the declared `@mdi/font` stylesheet, so constants cannot drift from the package.
+
+## Updating the icon set
+
+The enums and the test fixture are generated from the npm packages `@mdi/font` (the stylesheet the
+plugin declares) and `@mdi/svg` (`meta.json` with each icon's previous names). Do not edit them by hand.
+
+```bash
+npm view @mdi/font version license
+# unpack each package into its OWN new, empty directory; the downloads are untrusted, so run no scripts from them
+mkdir ../scratch-font ../scratch-svg
+(cd ../scratch-font && npm pack @mdi/font@<version> --ignore-scripts && tar xzf mdi-font-*.tgz)
+(cd ../scratch-svg  && npm pack @mdi/svg@<version>  --ignore-scripts && tar xzf mdi-svg-*.tgz)
+python -I src/tools/generate_mdi_icons.py --font ../scratch-font/package --svg ../scratch-svg/package
+```
+
+Then set `@TsDependency` (and `@NgStyleSheet` if the stylesheet moved) in `MaterialIconsPageConfigurator`, the
+version in `NOTICE` and this README, and run `mvn test`. The generator keeps existing constants whose class still
+exists, keeps icons renamed upstream as `@Deprecated` constants when an `@mdi/svg` alias names the replacement
+(the shortest replacement wins when there are several; these are printed as `AMBIGUOUS` for review), drops
+constants with no equivalent (printed as `DROPPED`) and adds constants for new icons to the `MDIIconsExtended`
+enums. See the header of `src/tools/generate_mdi_icons.py` for the full rules.
+
 ---
 
 ## Documentation
@@ -178,7 +208,8 @@ mvn clean test
 | File | Purpose |
 |------|---------|
 | `MDIIcon.java` | CRTP icon component |
-| `MDIIcons.java` | Enum with 2,000+ icons |
+| `MDIIcons.java`, `MDIIconsExtended*.java` | Generated icon enums |
+| `src/tools/generate_mdi_icons.py` | Generator for the enums and the test fixture |
 | `MaterialIconsPageConfigurator.java` | Auto-configuration via ServiceLoader |
 | `module-info.java` | JPMS module descriptor |
 
@@ -206,8 +237,8 @@ mvn clean test
 
 | Aspect | Status |
 |--------|--------|
-| **Version** | 2.4.85 / 2.0.0-SNAPSHOT |
-| **Icons** | 2,000+ complete |
+| **Version** | @mdi/font 7.4.47 / 2.0.0-SNAPSHOT |
+| **Icons** | 7,400+ complete |
 | **Java** | 25 LTS (required) |
 | **Build** | Passing |
 | **License** | Apache 2.0 |

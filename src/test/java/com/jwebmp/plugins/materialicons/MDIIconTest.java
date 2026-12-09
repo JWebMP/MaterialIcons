@@ -18,16 +18,28 @@ class MDIIconTest {
         return page.toString(true);
     }
 
+    private static boolean isDeprecated(MDIIcons icon) {
+        try {
+            return MDIIcons.class.getField(icon.name()).isAnnotationPresent(Deprecated.class);
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @Test
     void everyIconMapsToTheMdiClassPair() {
         Map<String, MDIIcons> seen = new HashMap<>();
         for (MDIIcons icon : MDIIcons.values()) {
             String css = icon.toString();
             assertTrue(css.matches("mdi mdi-[a-z0-9]+(-[a-z0-9]+)*"), "bad class for " + icon.name() + ": '" + css + "'");
+            if (isDeprecated(icon)) {
+                // a renamed icon deliberately renders the same class as its replacement
+                continue;
+            }
             MDIIcons previous = seen.put(css, icon);
             assertNull(previous, css + " is produced by both " + previous + " and " + icon.name());
         }
-        assertTrue(seen.size() > 2000, "expected the whole catalogue, found " + seen.size());
+        assertTrue(seen.size() > 1800, "expected the whole original catalogue, found " + seen.size());
     }
 
     @Test
