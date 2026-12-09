@@ -1,6 +1,5 @@
 package com.jwebmp.plugins.materialicons;
 
-import com.jwebmp.core.base.ComponentHierarchyBase;
 import com.jwebmp.core.base.html.Italic;
 import com.jwebmp.core.base.interfaces.IComponentHierarchyBase;
 import com.jwebmp.core.base.interfaces.IIcon;
@@ -10,28 +9,56 @@ import com.jwebmp.core.base.interfaces.IIcon;
  */
 public class MDIIcon<J extends MDIIcon<J>> extends Italic<J>
         implements IIcon<com.jwebmp.core.base.interfaces.IComponentHierarchyBase<?, ?>, J> {
-    private final MDIIcons icon;
+    private MDIIcons icon;
 
+    /**
+     * An icon without a selection. No icon class is rendered until one is assigned with {@link #setIcon(MDIIcons)}.
+     */
     public MDIIcon() {
         this(null);
     }
 
+    /**
+     * Creates an icon.
+     *
+     * @param icon the icon to display; when null no icon class is rendered
+     */
     public MDIIcon(MDIIcons icon) {
         this.icon = icon;
-        addClass(icon);
     }
 
     @Override
     public void preConfigure() {
-        if (!isConfigured()) {
+        if (!isConfigured() && icon != null) {
             addClass(icon);
         }
         super.preConfigure();
     }
 
+    /**
+     * The icon currently assigned to this component.
+     *
+     * @return the icon, or null when none is assigned
+     */
+    public MDIIcons getIcon() {
+        return icon;
+    }
+
+    /**
+     * Sets the icon to display.
+     *
+     * @param icon the icon
+     * @return this component, for fluent calls
+     */
+    @SuppressWarnings("unchecked")
+    public J setIcon(MDIIcons icon) {
+        this.icon = icon;
+        return (J) this;
+    }
+
     @Override
     public String getClassName() {
-        return icon.toString();
+        return icon == null ? null : icon.toString();
     }
 
     @Override
